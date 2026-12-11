@@ -18,7 +18,6 @@ import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.messaging.FirebaseMessaging
-import com.google.firebase.perf.FirebasePerformance
 import dagger.hilt.android.HiltAndroidApp
 
 @HiltAndroidApp
@@ -61,10 +60,6 @@ class OllamaApplication : Application() {
         // Initialize Firebase Analytics
         FirebaseAnalytics.getInstance(this)
         
-        // Initialize Firebase Performance Monitoring
-        val firebasePerformance = FirebasePerformance.getInstance()
-        firebasePerformance.isPerformanceCollectionEnabled = true
-        Log.d(TAG, "Firebase Performance Monitoring initialized")
         
         // Initialize Firebase Cloud Messaging
         initializeFCM()

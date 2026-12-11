@@ -84,8 +84,6 @@ plugins {
     id("kotlin-parcelize")
     id("com.google.gms.google-services")
     id("com.google.firebase.crashlytics")
-    // Add the Performance Monitoring Gradle plugin
-    id("com.google.firebase.firebase-perf")
 }
 
 android {
@@ -357,7 +355,6 @@ dependencies {
     debugImplementation("com.google.firebase:firebase-appcheck-debug")
     implementation("com.google.firebase:firebase-messaging-ktx")
     implementation("com.google.firebase:firebase-config-ktx")
-    implementation("com.google.firebase:firebase-perf-ktx")
 
     // Google sign-in via Android Credential Manager
     implementation("androidx.credentials:credentials:1.6.0")

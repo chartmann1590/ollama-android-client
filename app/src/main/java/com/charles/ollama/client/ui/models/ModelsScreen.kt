@@ -8,7 +8,10 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import android.content.Intent
+import android.net.Uri
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.charles.ollama.client.data.litert.LocalModelCatalog
 import com.charles.ollama.client.domain.model.Model
@@ -24,6 +27,7 @@ import androidx.compose.runtime.DisposableEffect
 fun ModelsScreen(
     onNavigateBack: () -> Unit,
     onShowModelDetails: (String) -> Unit = {},
+    onNavigateToSettings: () -> Unit = {},
     viewModel: ModelsViewModel = hiltViewModel()
 ) {
     // Performance monitoring for screen rendering
@@ -40,6 +44,7 @@ fun ModelsScreen(
     val pullProgress by viewModel.pullProgress.collectAsState()
     val isPulling by viewModel.isPulling.collectAsState()
     val isLitertBackend by viewModel.isLitertBackend.collectAsState()
+    val hfTokenRequiredFor by viewModel.hfTokenRequiredFor.collectAsState()
     
     var showPullDialog by remember { mutableStateOf(false) }
     
@@ -132,6 +137,43 @@ fun ModelsScreen(
         )
     }
     
+    hfTokenRequiredFor?.let { gatedEntry ->
+        val context = LocalContext.current
+        AlertDialog(
+            onDismissRequest = { viewModel.clearHfTokenRequired() },
+            title = { Text("Hugging Face token required") },
+            text = {
+                Text(
+                    "${gatedEntry.displayName} is in a license-gated Hugging Face repo, " +
+                        "so it can't download anonymously. To get it:\n\n" +
+                        "1. Open the model page and accept the license (free Hugging Face account).\n" +
+                        "2. Create a free access token on Hugging Face.\n" +
+                        "3. Paste the token in Settings, then download again.\n\n" +
+                        "Models without the \"HF token required\" badge — like Qwen 3 0.6B — " +
+                        "download with no account at all."
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.clearHfTokenRequired()
+                    onNavigateToSettings()
+                }) {
+                    Text("Enter token in Settings")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    viewModel.clearHfTokenRequired()
+                    context.startActivity(
+                        Intent(Intent.ACTION_VIEW, Uri.parse(gatedEntry.modelCardUrl))
+                    )
+                }) {
+                    Text("Accept license")
+                }
+            }
+        )
+    }
+
     error?.let {
         ErrorDialog(
             message = it,
@@ -186,6 +228,13 @@ fun PullModelDialog(
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
+                                if (entry.requiresHuggingFaceToken) {
+                                    Text(
+                                        text = "HF token required — gated license",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.error
+                                    )
+                                }
                             }
                         }
                     }

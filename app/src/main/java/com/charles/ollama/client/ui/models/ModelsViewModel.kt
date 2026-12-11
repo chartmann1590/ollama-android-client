@@ -4,6 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.charles.ollama.client.data.repository.PullProgress
 import com.charles.ollama.client.domain.model.Model
+import com.charles.ollama.client.data.litert.LitertPreferences
+import com.charles.ollama.client.data.litert.LocalModelCatalog
+import com.charles.ollama.client.data.litert.LocalModelCatalogEntry
 import com.charles.ollama.client.data.litert.ServerBackend
 import com.charles.ollama.client.data.repository.ServerRepository
 import com.charles.ollama.client.domain.usecase.DeleteModelUseCase
@@ -20,7 +23,8 @@ class ModelsViewModel @Inject constructor(
     private val getModelsUseCase: GetModelsUseCase,
     private val pullModelUseCase: PullModelUseCase,
     private val deleteModelUseCase: DeleteModelUseCase,
-    private val serverRepository: ServerRepository
+    private val serverRepository: ServerRepository,
+    private val litertPreferences: LitertPreferences
 ) : ViewModel() {
     
     private val _models = MutableStateFlow<List<Model>>(emptyList())
@@ -40,6 +44,19 @@ class ModelsViewModel @Inject constructor(
 
     private val _isLitertBackend = MutableStateFlow(false)
     val isLitertBackend: StateFlow<Boolean> = _isLitertBackend.asStateFlow()
+
+    /**
+     * Set when the user tries to download a license-gated catalog model
+     * without a Hugging Face token stored. The UI observes this and shows
+     * the upfront explanation dialog instead of letting the download die
+     * with a raw HTTP 401.
+     */
+    private val _hfTokenRequiredFor = MutableStateFlow<LocalModelCatalogEntry?>(null)
+    val hfTokenRequiredFor: StateFlow<LocalModelCatalogEntry?> = _hfTokenRequiredFor.asStateFlow()
+
+    fun clearHfTokenRequired() {
+        _hfTokenRequiredFor.value = null
+    }
     
     fun loadModels() {
         viewModelScope.launch {
@@ -65,6 +82,16 @@ class ModelsViewModel @Inject constructor(
     }
     
     fun pullModel(modelName: String) {
+        // Gated-model guard: license-gated Hugging Face repos (the Gemma 3
+        // bundles) 401 immediately without a token. Stop *before* starting
+        // the download and let the UI explain what the user needs to do.
+        val catalogEntry = LocalModelCatalog.fromThreadModelName(modelName)
+        if (catalogEntry != null && catalogEntry.requiresHuggingFaceToken &&
+            litertPreferences.getHuggingFaceToken() == null
+        ) {
+            _hfTokenRequiredFor.value = catalogEntry
+            return
+        }
         viewModelScope.launch {
             try {
                 _isPulling.value = true
