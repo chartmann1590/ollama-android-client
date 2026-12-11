@@ -14,8 +14,6 @@ import org.mockito.Mockito.mockStatic
 import org.mockito.Mockito.verify
 import org.mockito.Mockito.`when`
 import com.google.firebase.FirebaseApp
-import com.google.firebase.perf.FirebasePerformance
-import com.google.firebase.perf.metrics.Trace
 
 class ServerRepositoryTest {
 
@@ -23,18 +21,11 @@ class ServerRepositoryTest {
     private lateinit var serverRepository: ServerRepository
 
     private lateinit var firebaseAppMock: MockedStatic<FirebaseApp>
-    private lateinit var firebasePerfMock: MockedStatic<FirebasePerformance>
 
     @Before
     fun setUp() {
         firebaseAppMock = mockStatic(FirebaseApp::class.java)
         firebaseAppMock.`when`<Any> { FirebaseApp.getInstance() }.thenReturn(null)
-
-        firebasePerfMock = mockStatic(FirebasePerformance::class.java)
-        val mockPerf = mock(FirebasePerformance::class.java)
-        val mockTrace = mock(Trace::class.java)
-        `when`(mockPerf.newTrace(org.mockito.ArgumentMatchers.anyString())).thenReturn(mockTrace)
-        firebasePerfMock.`when`<Any> { FirebasePerformance.getInstance() }.thenReturn(mockPerf)
 
         serverConfigDao = mock(ServerConfigDao::class.java)
         serverRepository = ServerRepository(serverConfigDao)
@@ -43,7 +34,6 @@ class ServerRepositoryTest {
     @After
     fun tearDown() {
         firebaseAppMock.close()
-        firebasePerfMock.close()
     }
 
     @Test
