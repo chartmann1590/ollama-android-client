@@ -10,6 +10,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Info
+import com.charles.ollama.client.data.litert.LocalModelCatalog
 import com.charles.ollama.client.domain.model.Model
 import com.charles.ollama.client.ui.localization.translated
 import com.charles.ollama.client.ui.models.displayTitle
@@ -77,6 +78,16 @@ fun ModelCard(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.error
                         )
+                        if (LocalModelCatalog.fromThreadModelName(model.name)
+                                ?.requiresHuggingFaceToken == true
+                        ) {
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = translated("HF token required - gated license"),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
                     }
                 }
                 Column(horizontalAlignment = Alignment.End) {

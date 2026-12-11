@@ -264,6 +264,9 @@ fun NavGraph(
                 onNavigateBack = {
                     navController.popBackStack()
                 },
+                onNavigateToSettings = {
+                    navController.navigate(Screen.Settings.route)
+                },
                 onShowModelDetails = { modelName ->
                     navController.navigate(Screen.ModelDetail.createRoute(modelName))
                 }

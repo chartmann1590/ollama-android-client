@@ -96,9 +96,20 @@ class ModelDownloadManager @Inject constructor(
 
             okHttpClient.newCall(requestBuilder.build()).execute().use { response ->
                 if (!response.isSuccessful && response.code != 206) {
-                    // 401/403 usually means the repo is gated and we need a HF token.
+                    // 401/403 on a gated repo: either no token was sent, or the
+                    // token's account has not accepted the model's license yet.
+                    // Say exactly which — the UI normally stops gated downloads
+                    // before they start when no token is set, so reaching this
+                    // with a token almost always means the license step.
+                    val hasToken = preferences.getHuggingFaceToken() != null
                     val hint = when (response.code) {
-                        401, 403 -> " (gated repo — set a Hugging Face token in Settings)"
+                        401, 403 -> when {
+                            entry.requiresHuggingFaceToken && hasToken ->
+                                " (gated repo — your Hugging Face token was rejected, or the license for ${entry.displayName} has not been accepted yet. Open the model page on Hugging Face, accept the license, and check the token in Settings)"
+                            entry.requiresHuggingFaceToken ->
+                                " (gated repo — a Hugging Face token is required. Accept the license on the model page, then set your token in Settings)"
+                            else -> " (access denied by Hugging Face)"
+                        }
                         416 -> " (range not satisfiable — delete and retry)"
                         else -> ""
                     }

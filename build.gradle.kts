@@ -7,6 +7,4 @@ plugins {
     id("com.google.devtools.ksp") version "2.2.0-2.0.2" apply false
     id("com.google.gms.google-services") version "4.4.0" apply false
     id("com.google.firebase.crashlytics") version "2.9.9" apply false
-    // Add the dependency for the Performance Monitoring Gradle plugin
-    id("com.google.firebase.firebase-perf") version "2.0.2" apply false
 }

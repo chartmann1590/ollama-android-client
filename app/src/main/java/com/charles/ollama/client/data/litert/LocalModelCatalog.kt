@@ -11,8 +11,15 @@ package com.charles.ollama.client.data.litert
  * specific variants (`.mediatek.*`, `.qualcomm.*`) are deliberately skipped —
  * they require device-detection we don't do yet.
  *
- * All listed repos are public. The HF-token machinery in [LitertPreferences] /
- * [ModelDownloadManager] is left in place for future gated entries.
+ * Gating verified against the Hugging Face API on 2026-12-10: the Gemma 3
+ * repos (`gemma-3-270m-it`, `Gemma3-1B-IT`) are license-gated
+ * (`gated: auto`) — downloading them requires a free Hugging Face account,
+ * accepting the Gemma license on the model page, and pasting an HF access
+ * token into Settings (stored via [LitertPreferences] and sent by
+ * [ModelDownloadManager]). All other listed repos — including the Gemma 4
+ * LiteRT-LM repos — are public. Entries are ordered with the public models
+ * first so a new user can download one immediately; gated entries carry
+ * [LocalModelCatalogEntry.requiresHuggingFaceToken] and are badged in the UI.
  */
 data class LocalModelCatalogEntry(
     val id: String,
@@ -53,22 +60,6 @@ object LocalModelCatalog {
     )
 
     val entries: List<LocalModelCatalogEntry> = listOf(
-        LocalModelCatalogEntry(
-            id = GEMMA3_270M,
-            displayName = "Gemma 3 270M IT (q8)",
-            fileName = "gemma3-270m-it-q8.litertlm",
-            downloadUrl = "https://huggingface.co/litert-community/gemma-3-270m-it/resolve/main/gemma3-270m-it-q8.litertlm?download=true",
-            approximateSizeBytes = 304_000_000L,
-            modelCardUrl = "https://huggingface.co/litert-community/gemma-3-270m-it"
-        ),
-        LocalModelCatalogEntry(
-            id = GEMMA3_1B,
-            displayName = "Gemma 3 1B IT (int4)",
-            fileName = "gemma3-1b-it-int4.litertlm",
-            downloadUrl = "https://huggingface.co/litert-community/Gemma3-1B-IT/resolve/main/gemma3-1b-it-int4.litertlm?download=true",
-            approximateSizeBytes = 584_000_000L,
-            modelCardUrl = "https://huggingface.co/litert-community/Gemma3-1B-IT"
-        ),
         LocalModelCatalogEntry(
             id = QWEN3_0_6B,
             displayName = "Qwen 3 0.6B",
@@ -116,7 +107,25 @@ object LocalModelCatalog {
             downloadUrl = "https://huggingface.co/litert-community/Phi-4-mini-instruct/resolve/main/Phi-4-mini-instruct_multi-prefill-seq_q8_ekv4096.litertlm?download=true",
             approximateSizeBytes = 3_910_000_000L,
             modelCardUrl = "https://huggingface.co/litert-community/Phi-4-mini-instruct"
-        )
+        ),
+        LocalModelCatalogEntry(
+            id = GEMMA3_270M,
+            displayName = "Gemma 3 270M IT (q8)",
+            fileName = "gemma3-270m-it-q8.litertlm",
+            downloadUrl = "https://huggingface.co/litert-community/gemma-3-270m-it/resolve/main/gemma3-270m-it-q8.litertlm?download=true",
+            approximateSizeBytes = 304_000_000L,
+            modelCardUrl = "https://huggingface.co/litert-community/gemma-3-270m-it",
+            requiresHuggingFaceToken = true
+        ),
+        LocalModelCatalogEntry(
+            id = GEMMA3_1B,
+            displayName = "Gemma 3 1B IT (int4)",
+            fileName = "gemma3-1b-it-int4.litertlm",
+            downloadUrl = "https://huggingface.co/litert-community/Gemma3-1B-IT/resolve/main/gemma3-1b-it-int4.litertlm?download=true",
+            approximateSizeBytes = 584_000_000L,
+            modelCardUrl = "https://huggingface.co/litert-community/Gemma3-1B-IT",
+            requiresHuggingFaceToken = true
+        ),
     )
 
     fun byId(id: String): LocalModelCatalogEntry? {
