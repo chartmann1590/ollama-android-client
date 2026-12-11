@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Last Updated:** June 16, 2026
+**Last Updated:** December 10, 2026
 
 ## Introduction
 
@@ -17,11 +17,10 @@ Ollama Android Client ("we", "our", or "the app") is committed to protecting you
 
 ### Automatically Collected Information
 
-- **Analytics and Diagnostics**: If analytics are enabled (such as Firebase Analytics, Crashlytics, and Performance Monitoring), we may collect:
+- **Analytics and Diagnostics**: If analytics are enabled (such as Firebase Analytics and Crashlytics), we may collect:
   - App usage statistics and event logs
   - Device information (model, manufacturer, operating system version)
   - Crash logs, stack traces, and error reports
-  - Performance trace data (e.g., app startup time, screen rendering speeds, network latency)
 - **Push Notification and Sync Token**: If you allow notification permissions, Firebase Cloud Messaging (FCM) generates a unique device registration token to route push notifications and background synchronization triggers to your device. This token is unique to your specific app/device installation.
 
 ### Third-Party Services
@@ -30,7 +29,6 @@ This app uses the following third-party services that may collect information:
 
 - **Firebase Analytics**: For app usage analytics, tracking interactions, and general statistics.
 - **Firebase Crashlytics**: For crash reporting, exception tracking, and debugging stability issues.
-- **Firebase Performance Monitoring**: For collecting performance metrics, trace logs, and latency statistics to improve the speed and responsiveness of the application.
 - **Firebase Cloud Messaging (FCM)**: For delivering push notifications and initiating silent background sync triggers to synchronize web chat events.
 - **Firebase Authentication**: For secure user registration, email/password or Google sign-in, and session management.
 - **Firebase Realtime Database**: For real-time Web sync, storing and syncing chat threads, messages, and metadata across your authenticated devices.
