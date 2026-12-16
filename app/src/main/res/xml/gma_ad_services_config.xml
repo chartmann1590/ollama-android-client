@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ad Services config previously supplied by play-services-ads itself.
+     Google Mobile Ads SDK 24.0.0 removed the AD_SERVICES_CONFIG property and
+     its bundled gma_ad_services_config resource from the SDK, so apps that
+     keep the manifest property (as this app does) must ship their own file
+     with the same allow-all access the SDK file granted. -->
+<ad-services-config>
+    <topics allowAllToAccess="true" />
+    <custom-audiences allowAllToAccess="true" />
+    <attribution allowAllToAccess="true" />
+</ad-services-config>
