@@ -363,9 +363,9 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.7.3")
     
     // AdMob
-    implementation("com.google.android.gms:play-services-ads:25.6.0")
+    implementation("com.google.android.gms:play-services-ads:24.9.0")
     // User Messaging Platform — GDPR/EEA ad consent (Google-certified CMP)
-    implementation("com.google.android.ump:user-messaging-platform:4.0.0")
+    implementation("com.google.android.ump:user-messaging-platform:3.2.0")
 
     // Google Play Billing (Remove-Ads / Premium)
     implementation("com.android.billingclient:billing-ktx:9.0.0")
