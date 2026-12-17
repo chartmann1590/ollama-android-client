@@ -1,1 +1,1 @@
-Ollama AI chat client — remote server or fully offline on-device models.
+Private chat client for Ollama servers and on-device models.
