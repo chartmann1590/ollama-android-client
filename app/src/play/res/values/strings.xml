@@ -5,4 +5,7 @@
          resolve. It deliberately contains no external-payment wording so the
          Play binary has no such reference. -->
     <string name="paywall_signin_note">Purchases are made securely inside the app.</string>
+    <!-- Play flavor app name: rebranded after Google Play Impersonation rejection
+         of the "Ollama AI Chat" listing (Dec 16, 2026). Play title: "PocketMind: Ollama Client". -->
+    <string name="app_name">PocketMind</string>
 </resources>
