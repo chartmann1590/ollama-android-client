@@ -1,6 +1,8 @@
-Ollama AI Chat — private AI on Android, or from any browser
+PocketMind — private AI chat on Android, or from any browser
 
-Ollama AI Chat connects to your Ollama server or runs powerful language models directly on your device — Gemma, Qwen, DeepSeek R1 Distill, and Phi-4 Mini — with no data leaving your phone. Now with Web Chat Sync: open a browser on any computer, sign in with the same account, and continue your conversations in real time.
+Independent app — not affiliated with Ollama. PocketMind is an independent, third-party app developed by Hartmann Studios. It is not affiliated with, endorsed by, sponsored by, or authorised by Ollama, Inc. or the Ollama project, and it is not the official Ollama app. PocketMind is a client that can connect to Ollama servers that you configure (and can run supported models on-device); Ollama, Inc. does not provide support for PocketMind. 'Ollama' is a trademark of Ollama, Inc., used here only to describe compatibility. All other trademarks belong to their respective owners.
+
+PocketMind connects to your Ollama server or runs powerful language models directly on your device — Gemma, Qwen, DeepSeek R1 Distill, and Phi-4 Mini — with no data leaving your phone. Now with Web Chat Sync: open a browser on any computer, sign in with the same account, and continue your conversations in real time.
 
 NEW: Web Chat — chat from any browser
 
