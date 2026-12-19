@@ -115,12 +115,15 @@ class OllamaApplication : Application() {
         }
     }
     
-    // Swallow a known framework race in ViewRootImpl.scrollToRectOrFocus where
-    // the focused view is detached between focus search and the scroll, throwing
-    // IllegalArgumentException("parameter must be a descendant of this view")
-    // from ViewGroup.offsetRectBetweenParentAndChild. Report as non-fatal so we
-    // still see it in Crashlytics, but don't take down the process for a single
-    // dropped frame.
+    // Swallow a known family of Android framework races in which a focused view is
+    // detached mid-traversal, throwing
+    // IllegalArgumentException("parameter must be a descendant of this view") from
+    // ViewGroup.offsetRectBetweenParentAndChild. The throw site is framework-internal
+    // and the entry points vary by OEM/version (ViewRootImpl.scrollToRectOrFocus,
+    // ScrollView/NestedScrollView.isWithinDeltaOfScreen, FocusFinder.findNextFocus,
+    // accessibility tree walks), so the filter suppresses every stack whose frames are
+    // all platform/library code and reports it as non-fatal — the process keeps
+    // running for a single dropped frame, and Crashlytics still sees the event.
     private fun installMainLoopExceptionFilter() {
         Handler(Looper.getMainLooper()).post(object : Runnable {
             override fun run() {
@@ -169,13 +172,21 @@ internal fun isSuppressibleFrameworkBug(t: Throwable): Boolean {
     if (t !is IllegalArgumentException) return false
     val msg = t.message ?: return false
 
-    // ViewGroup.offsetRectBetweenParentAndChild race: focused view detaches between
-    // focus search and scroll in ViewRootImpl.scrollToRectOrFocus.
+    // ViewGroup.offsetRectBetweenParentAndChild race: a focused view detaches
+    // between focus search and the rect walk. The exact entry frame varies by OEM
+    // and Android version (ViewRootImpl.scrollToRectOrFocus, ScrollView /
+    // NestedScrollView.isWithinDeltaOfScreen, FocusFinder.findNextFocus,
+    // accessibility tree walks), so matching one specific frame let variants slip
+    // through as fatal (Crashlytics issue #84 crashed on 1.2.20261217.0350 after
+    // this filter existed). This message is only thrown by
+    // ViewGroup.offsetRectBetweenParentAndChild, so suppress when the entire stack
+    // is platform/library code (no com.charles.ollama.client frame) — same
+    // app-code-free pattern as the NPE rule above — instead of requiring one exact
+    // frame. Any app frame in the stack keeps crashing.
     if (msg.contains("descendant of this view")) {
-        return t.stackTrace.any { f ->
-            f.className == "android.view.ViewGroup" &&
-                f.methodName == "offsetRectBetweenParentAndChild"
-        }
+        if (t.stackTrace.isEmpty()) return false
+        val touchesAppCode = t.stackTrace.any { it.className.startsWith("com.charles.ollama.client") }
+        return !touchesAppCode
     }
 
     // WindowManagerGlobal race on Android 16: the DecorView is removed from the window
