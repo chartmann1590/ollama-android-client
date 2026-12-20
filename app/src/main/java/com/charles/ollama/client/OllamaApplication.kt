@@ -165,7 +165,7 @@ internal fun isSuppressibleFrameworkBug(t: Throwable): Boolean {
     // full stack trace wasn't retrievable via the Crashlytics REST API, which only
     // exposes issue summaries, not per-event traces; this is the safe fallback).
     if (t is NullPointerException && t.stackTrace.isNotEmpty()) {
-        val touchesAppCode = t.stackTrace.any { it.className.startsWith("com.charles.ollama.client") }
+        val touchesAppCode = t.stackTrace.any { f -> isAppCodeFrame(f) }
         if (!touchesAppCode) return true
     }
 
@@ -180,12 +180,11 @@ internal fun isSuppressibleFrameworkBug(t: Throwable): Boolean {
     // through as fatal (Crashlytics issue #84 crashed on 1.2.20261217.0350 after
     // this filter existed). This message is only thrown by
     // ViewGroup.offsetRectBetweenParentAndChild, so suppress when the entire stack
-    // is platform/library code (no com.charles.ollama.client frame) — same
-    // app-code-free pattern as the NPE rule above — instead of requiring one exact
-    // frame. Any app frame in the stack keeps crashing.
+    // is platform/library code (no app frame) — same app-code-free pattern as the
+    // NPE rule above — instead of requiring one exact frame.
     if (msg.contains("descendant of this view")) {
         if (t.stackTrace.isEmpty()) return false
-        val touchesAppCode = t.stackTrace.any { it.className.startsWith("com.charles.ollama.client") }
+        val touchesAppCode = t.stackTrace.any { f -> isAppCodeFrame(f) }
         return !touchesAppCode
     }
 
@@ -199,4 +198,34 @@ internal fun isSuppressibleFrameworkBug(t: Throwable): Boolean {
     }
 
     return false
+}
+
+/**
+ * Returns true if this frame is app code that should NOT be excluded from the
+ * app-code-free checks in [isSuppressibleFrameworkBug].
+ *
+ * The filter's own runnable frame (installed by [OllamaApplication.installMainLoopExceptionFilter])
+ * is excluded because it appears in every stack caught by the filter in unminified builds:
+ * the Runnable's run() method invokes Looper.loop(), so when that loop throws a pure framework
+ * exception, the stack includes OllamaApplication$installMainLoopExceptionFilter$N.run as the
+ * caller of the nested Looper.loop() that re-threw the exception.
+ *
+ * Exclusion is narrow: only the filter runnable itself (className matches
+ * "com.charles.ollama.client.OllamaApplication$installMainLoopExceptionFilter$<number>").
+ * We don't exclude by methodName because the real frame has methodName="run", not
+ * "installMainLoopExceptionFilter". We don't exclude the entire OllamaApplication class
+ * because app frames like OllamaApplication.onCreate must still cause crashes. The regex
+ * handles any anonymous-class suffix ($1, $2, etc.) if someone adds another anonymous
+ * object in installMainLoopExceptionFilter, without widening to other app code.
+ */
+private fun isAppCodeFrame(f: StackTraceElement): Boolean {
+    if (!f.className.startsWith("com.charles.ollama.client")) {
+        return false  // Not app code
+    }
+    // Exclude the filter runnable frame: matches OllamaApplication$installMainLoopExceptionFilter$N
+    // The pattern requires the full qualified name to ensure we only exclude the filter's
+    // own runnable, not other anonymous classes or methods in OllamaApplication.
+    // Using string concatenation to avoid Kotlin string interpolation issues with dollar signs.
+    val prefix = "com.charles.ollama.client.OllamaApplication" + "\$installMainLoopExceptionFilter" + "\$"
+    return !(f.className.startsWith(prefix) && f.className.last().isDigit())
 }
